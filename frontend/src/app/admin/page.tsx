@@ -114,10 +114,13 @@ export default function AdminPortalPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#c2621a]">DIGIUTSAV Operations</p>
-        <h1 className="font-display mt-1 text-3xl font-semibold">Administration &amp; Moderation</h1>
-        <p className="mt-1 text-xs text-[#5f5966]">Payment exception queues and financial panels remain deferred in this release.</p>
+      <div className="bg-motion-hero relative overflow-hidden rounded-3xl border border-[#2c2533] p-6 text-white shadow-xl sm:p-8">
+        <div className="bg-arch-grid pointer-events-none absolute inset-0 opacity-55" />
+        <div className="relative">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#f0a569]">DIGIUTSAV Operations</p>
+          <h1 className="font-display mt-1 text-3xl font-semibold text-white">Administration &amp; Moderation</h1>
+          <p className="mt-1 text-xs text-[#cfc6d6]">Vendor verification, support moderation, city activation, audit logs &amp; emergency switches.</p>
+        </div>
       </div>
 
       {msg && (

@@ -15,9 +15,17 @@ import {
   ArrowRight,
   CheckCircle2,
   Building2,
+  Lock,
+  Layers,
+  Briefcase,
+  Store,
+  Calendar,
 } from "lucide-react";
 import { api } from "@/lib/api";
 import { VendorCard } from "@/components/vendor-card";
+import { HeroArtifact } from "@/components/ui/hero-artifact";
+import { TiltCard } from "@/components/ui/tilt-card";
+import { Reveal } from "@/components/ui/reveal";
 import type { Category, VendorSummary } from "@/types/api";
 
 export default function HomePage() {
@@ -52,36 +60,62 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Editorial Hero */}
-      <section className="relative overflow-hidden border-b border-[#e8e1d5] bg-[#18151c] text-white">
+      {/* Architectural Motion-Gradient Hero with 3D Floating Artifact */}
+      <section className="bg-motion-hero relative overflow-hidden border-b border-[#2b2431] text-white">
+        <div className="bg-arch-grid pointer-events-none absolute inset-0" />
         <img
           src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1800&q=80"
-          alt="Celebration venue"
-          className="absolute inset-0 h-full w-full object-cover opacity-30"
+          alt="Event venue atmosphere"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-[0.16] mix-blend-luminosity"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#18151c] via-[#18151c]/70 to-[#18151c]/45" />
+        <div className="animate-orb pointer-events-none absolute -left-24 top-16 h-80 w-80 rounded-full bg-[#c25c16]/25 blur-[110px]" />
+        <div className="animate-orb pointer-events-none absolute -right-24 bottom-8 h-96 w-96 rounded-full bg-[#0d5a4b]/30 blur-[120px]" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141118]/90 via-transparent to-[#141118]/35" />
 
-        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-          <div className="max-w-3xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-500/15 px-3.5 py-1 text-xs font-semibold tracking-wide text-amber-200 backdrop-blur-sm">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              Real-Time Resource Availability · Zero Double-Booking
-            </span>
-            <h1 className="font-display mt-5 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              Every hall, feast, crew &amp; celebration — verified live.
-            </h1>
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#dfd8e3] sm:text-lg">
-              Compare function halls, catering, photography, tent houses, rooms &amp; decor in one place. Check real-time slot availability, hold your date instantly, and request tailored quotations directly from verified vendors.
-            </p>
+        <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 lg:px-8 lg:pb-24 lg:pt-20">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <span className="shimmer-bar inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#f4d7b7] backdrop-blur-md">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                Live Resource Availability · Zero Double-Booking
+              </span>
+              <h1 className="font-display mt-5 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.55rem]">
+                Every venue, feast &amp; crew —{" "}
+                <span className="text-gradient-warm">verified in real time.</span>
+              </h1>
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#dbd3e0] sm:text-lg">
+                Compare function halls, catering, photography, rooms &amp; tent houses in one trusted workspace. Inspect live calendars, hold dates atomically, and receive versioned itemized quotes directly from verified vendors.
+              </p>
+
+              {/* Trust Pillars */}
+              <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2.5 text-xs font-medium text-[#e4dce9]">
+                <span className="inline-flex items-center gap-2">
+                  <Lock className="h-4 w-4 text-emerald-400" />
+                  PostgreSQL exclusion-locked ledger
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-amber-300" />
+                  15-min holds with automatic expiry
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-amber-300" />
+                  Itemized quotes · no hidden fees
+                </span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5">
+              <HeroArtifact />
+            </div>
           </div>
 
-          {/* Prominent Date-Based Search Bar */}
+          {/* Floating Tactile Search Bar */}
           <form
             onSubmit={handleSearch}
-            className="mt-10 grid gap-3 rounded-2xl border border-white/15 bg-white p-3 text-[#18151c] shadow-2xl sm:grid-cols-2 lg:grid-cols-5"
+            className="glass-light mt-10 grid gap-2.5 rounded-2xl p-2.5 text-[#141118] sm:grid-cols-2 lg:grid-cols-5"
           >
-            <label className="flex items-center gap-2.5 rounded-xl bg-[#f7f4ee] px-3.5 py-2.5">
-              <Search className="h-4 w-4 shrink-0 text-[#c2621a]" />
+            <label className="flex items-center gap-2.5 rounded-xl border border-transparent bg-[#f6f2ea] px-3.5 py-2.5 transition focus-within:border-[#c25c16]/40 focus-within:bg-white">
+              <Search className="h-4 w-4 shrink-0 text-[#c25c16]" />
               <input
                 type="text"
                 value={query}
@@ -90,8 +124,8 @@ export default function HomePage() {
                 className="w-full bg-transparent text-sm outline-none placeholder:text-[#7a7380]"
               />
             </label>
-            <label className="flex items-center gap-2.5 rounded-xl bg-[#f7f4ee] px-3.5 py-2.5">
-              <MapPin className="h-4 w-4 shrink-0 text-[#c2621a]" />
+            <label className="flex items-center gap-2.5 rounded-xl border border-transparent bg-[#f6f2ea] px-3.5 py-2.5 transition focus-within:border-[#c25c16]/40 focus-within:bg-white">
+              <MapPin className="h-4 w-4 shrink-0 text-[#c25c16]" />
               <select
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
@@ -103,8 +137,8 @@ export default function HomePage() {
                 ))}
               </select>
             </label>
-            <label className="flex items-center gap-2.5 rounded-xl bg-[#f7f4ee] px-3.5 py-2.5">
-              <CalendarDays className="h-4 w-4 shrink-0 text-[#c2621a]" />
+            <label className="flex items-center gap-2.5 rounded-xl border border-transparent bg-[#f6f2ea] px-3.5 py-2.5 transition focus-within:border-[#c25c16]/40 focus-within:bg-white">
+              <CalendarDays className="h-4 w-4 shrink-0 text-[#c25c16]" />
               <input
                 type="date"
                 value={eventDate}
@@ -112,8 +146,8 @@ export default function HomePage() {
                 className="w-full bg-transparent text-sm outline-none"
               />
             </label>
-            <label className="flex items-center gap-2.5 rounded-xl bg-[#f7f4ee] px-3.5 py-2.5">
-              <Users className="h-4 w-4 shrink-0 text-[#c2621a]" />
+            <label className="flex items-center gap-2.5 rounded-xl border border-transparent bg-[#f6f2ea] px-3.5 py-2.5 transition focus-within:border-[#c25c16]/40 focus-within:bg-white">
+              <Users className="h-4 w-4 shrink-0 text-[#c25c16]" />
               <input
                 type="number"
                 min={1}
@@ -124,38 +158,22 @@ export default function HomePage() {
               />
             </label>
             <button type="submit" className="btn-primary flex items-center justify-center gap-2 px-5 py-3 text-sm sm:col-span-2 lg:col-span-1">
-              Check Live Availability
+              Check Availability
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
-
-          {/* Trust Pillars */}
-          <div className="mt-8 grid gap-4 text-sm text-[#e7e0ea] sm:grid-cols-3">
-            <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-5 w-5 text-emerald-400" />
-              <span>PostgreSQL exclusion-locked resource ledger</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Clock className="h-5 w-5 text-amber-300" />
-              <span>Instant temporary holds with automatic expiry</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <FileText className="h-5 w-5 text-amber-300" />
-              <span>Custom quotes on request · Online payments coming soon</span>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* Event Types We Support */}
-      <section className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#0f5c4d]">
+      {/* Event Types Strip */}
+      <Reveal className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0d5a4b]">
           Every Celebration Covered
         </p>
-        <h2 className="font-display mt-1 text-3xl font-semibold text-[#18151c]">
-          Plan any social or corporate event
+        <h2 className="font-display mt-1 text-3xl font-semibold text-[#141118]">
+          Plan any social or corporate gathering
         </h2>
-        <div className="mt-6 flex flex-wrap gap-2.5">
+        <div className="mt-5 flex flex-wrap gap-2">
           {[
             "Weddings",
             "Engagements",
@@ -172,67 +190,68 @@ export default function HomePage() {
             <Link
               key={ev}
               href={`/search?q=${encodeURIComponent(ev.split(" ")[0])}`}
-              className="rounded-full border border-[#e8e1d5] bg-white px-4 py-2 text-sm font-medium text-[#3b3542] shadow-xs transition-colors hover:border-[#c2621a] hover:bg-[#fdf3ea] hover:text-[#c2621a]"
+              className="rounded-full border border-[#e6decb] bg-white px-4 py-2 text-xs font-semibold text-[#3b3542] shadow-xs transition hover:-translate-y-0.5 hover:border-[#c25c16] hover:bg-[#fdf2e8] hover:text-[#c25c16]"
             >
               {ev}
             </Link>
           ))}
         </div>
-      </section>
+      </Reveal>
 
-      {/* Dynamic Service Categories */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      {/* Dynamic Service Categories with 3D Tactile Cards */}
+      <Reveal delayMs={60} className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#c2621a]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c25c16]">
               Dynamic Category Engine
             </p>
-            <h2 className="font-display mt-1 text-3xl font-semibold text-[#18151c]">
+            <h2 className="font-display mt-1 text-3xl font-semibold text-[#141118]">
               Explore every event essential
             </h2>
           </div>
-          <Link href="/search" className="text-sm font-semibold text-[#c2621a] hover:underline">
+          <Link href="/search" className="text-sm font-semibold text-[#c25c16] hover:underline">
             Browse all services →
           </Link>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-8 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
           {categoriesQ.isLoading
             ? Array.from({ length: 12 }).map((_, i) => (
-                <div key={i} className="h-24 animate-pulse rounded-2xl border border-[#e8e1d5] bg-[#f4efe6]" />
+                <div key={i} className="h-24 animate-pulse rounded-2xl border border-[#e6decb] bg-[#f2ece0]" />
               ))
             : (categoriesQ.data ?? []).slice(0, 18).map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={`/search?category=${cat.slug}`}
-                  className="card-elevated flex flex-col justify-between p-4 transition-all hover:border-[#c2621a]/50 hover:bg-[#fdf8f2]"
-                >
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#fdf3ea] text-[#c2621a]">
-                    <Building2 className="h-4 w-4" />
-                  </span>
-                  <div className="mt-3">
-                    <p className="text-sm font-semibold leading-snug text-[#18151c]">{cat.name}</p>
-                    {cat.nameTe && (
-                      <p className="mt-0.5 truncate text-[11px] text-[#7a7380]">{cat.nameTe}</p>
-                    )}
-                  </div>
-                </Link>
+                <TiltCard key={cat.id} maxDeg={7} className="card-elevated">
+                  <Link
+                    href={`/search?category=${cat.slug}`}
+                    className="flex h-full flex-col justify-between p-4 transition-colors hover:bg-[#fdf8f1]"
+                  >
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#fdf2e8] to-[#f8e4cf] text-[#c25c16]">
+                      <Building2 className="h-4 w-4" />
+                    </span>
+                    <div className="mt-3">
+                      <p className="text-sm font-semibold leading-snug text-[#141118]">{cat.name}</p>
+                      {cat.nameTe && (
+                        <p className="mt-0.5 truncate text-[11px] text-[#7a7380]">{cat.nameTe}</p>
+                      )}
+                    </div>
+                  </Link>
+                </TiltCard>
               ))}
         </div>
-      </section>
+      </Reveal>
 
       {/* Featured Vendors */}
-      <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <Reveal delayMs={60} className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#0f5c4d]">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0d5a4b]">
               Verified Demo Marketplace
             </p>
-            <h2 className="font-display mt-1 text-3xl font-semibold text-[#18151c]">
+            <h2 className="font-display mt-1 text-3xl font-semibold text-[#141118]">
               Venues &amp; services ready for enquiries
             </h2>
           </div>
-          <Link href="/search" className="btn-secondary px-4 py-2 text-sm">
+          <Link href="/search" className="btn-secondary inline-flex items-center px-4 py-2 text-sm">
             View full directory
           </Link>
         </div>
@@ -240,96 +259,120 @@ export default function HomePage() {
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {featuredQ.isLoading
             ? Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="h-96 animate-pulse rounded-2xl border border-[#e8e1d5] bg-[#f4efe6]" />
+                <div key={i} className="h-96 animate-pulse rounded-2xl border border-[#e6decb] bg-[#f2ece0]" />
               ))
             : featuredQ.isError
             ? (
                 <div className="card-elevated col-span-full p-8 text-center">
-                  <p className="font-semibold text-[#18151c]">Backend API not reachable</p>
-                  <p className="mt-1 text-sm text-[#5f5966]">
+                  <p className="font-semibold text-[#141118]">Backend API not reachable</p>
+                  <p className="mt-1 text-sm text-[#5a5361]">
                     Start the native stack with <code className="rounded bg-[#f4efe6] px-1.5 py-0.5 text-xs">npm.cmd run dev</code> to load live vendor listings.
                   </p>
                 </div>
               )
             : (featuredQ.data?.results ?? []).map((v) => <VendorCard key={v.id} vendor={v} />)}
         </div>
-      </section>
+      </Reveal>
 
-      {/* How Quote-Based Booking Works (no premature pricing shown before payment integration) */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="card-elevated p-8 lg:p-12">
+      {/* How Reservations Work — Architectural 3-step Rail */}
+      <Reveal className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="bg-arch-grid-light card-elevated overflow-hidden p-8 lg:p-12">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#c2621a]">
-              Simple &amp; Direct
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#c25c16]">
+              Clear &amp; Direct Workflow
             </p>
-            <h2 className="font-display mt-2 text-3xl font-semibold text-[#18151c]">
-              How reservations work today
+            <h2 className="font-display mt-2 text-3xl font-semibold text-[#141118]">
+              Built for zero double-bookings
             </h2>
-            <p className="mt-2 text-sm text-[#5f5966]">
-              Online payment integration is planned for an upcoming release. Today you can verify live availability, hold dates, and receive tailored quotations directly from vendors without showing placeholder prices.
+            <p className="mt-2 text-sm leading-relaxed text-[#5a5361]">
+              Online payment collection is intentionally deferred until payment-gateway onboarding completes. Today you verify real-time calendars, place atomic holds, and confirm itemized quotes directly with vendors.
             </p>
           </div>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            <div className="rounded-2xl bg-[#f7f3ec] p-6">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#c2621a] text-sm font-bold text-white">1</span>
-              <h3 className="mt-4 font-semibold text-[#18151c]">Check real-time availability</h3>
-              <p className="mt-1.5 text-sm text-[#5f5966]">
-                Filter by city, event date, category, and guest count against our live resource-level reservation ledger.
-              </p>
-            </div>
-            <div className="rounded-2xl bg-[#f7f3ec] p-6">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#0f5c4d] text-sm font-bold text-white">2</span>
-              <h3 className="mt-4 font-semibold text-[#18151c]">Hold &amp; request a quote</h3>
-              <p className="mt-1.5 text-sm text-[#5f5966]">
-                Place a temporary hold or send a custom quotation / reverse event brief to shortlisted vendors.
-              </p>
-            </div>
-            <div className="rounded-2xl bg-[#f7f3ec] p-6">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#18151c] text-sm font-bold text-white">3</span>
-              <h3 className="mt-4 font-semibold text-[#18151c]">Finalize directly</h3>
-              <p className="mt-1.5 text-sm text-[#5f5966]">
-                Review scope and confirm directly with the vendor. Integrated split-payment checkout will launch once gateway onboarding is complete.
-              </p>
-            </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {[
+              {
+                num: "01",
+                title: "Inspect live calendar & stock",
+                body: "View privacy-safe monthly availability, seating layouts, and nightly room pools bounded by the busiest night.",
+                color: "bg-[#c25c16]",
+                Icon: CalendarDays,
+              },
+              {
+                num: "02",
+                title: "Receive versioned itemized quote",
+                body: "Vendors issue line-by-line quotes in integer paise with explicit exclusions and TBD markers. New versions supersede old ones.",
+                color: "bg-[#0d5a4b]",
+                Icon: Layers,
+              },
+              {
+                num: "03",
+                title: "Hold & vendor-confirm",
+                body: "Accept terms to place a time-limited hold. Vendors confirm or decline atomically with a permanent audit timeline.",
+                color: "bg-[#141118]",
+                Icon: ShieldCheck,
+              },
+            ].map(({ num, title, body, color, Icon }) => (
+              <TiltCard key={num} maxDeg={4} className="rounded-2xl border border-[#e6decb] bg-white p-6">
+                <div className="flex items-center justify-between">
+                  <span className={`inline-flex h-9 w-9 items-center justify-center rounded-xl text-white ${color}`}>
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="font-mono text-xs font-bold text-[#9c93a3]">{num}</span>
+                </div>
+                <h3 className="mt-4 text-base font-semibold text-[#141118]">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#5a5361]">{body}</p>
+              </TiltCard>
+            ))}
           </div>
         </div>
-      </section>
+      </Reveal>
 
-      {/* Portal CTAs */}
-      <section className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
+      {/* Portal Showcase Cards */}
+      <Reveal className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
         <div className="grid gap-6 md:grid-cols-3">
-          <div className="card-elevated p-7">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#c2621a]">For Families</p>
-            <h3 className="font-display mt-2 text-2xl font-semibold">Plan every ceremony together</h3>
-            <p className="mt-2 text-sm text-[#5f5966]">
-              Multi-day timelines, guest RSVP links, shared tasks, and reverse marketplace quote briefs.
+          <TiltCard maxDeg={5} className="card-elevated flex flex-col p-7">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#fdf2e8] text-[#c25c16]">
+              <Calendar className="h-5 w-5" />
+            </span>
+            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#c25c16]">For Families</p>
+            <h3 className="font-display mt-1 text-2xl font-semibold">Plan every ceremony together</h3>
+            <p className="mt-2 flex-1 text-sm text-[#5a5361]">
+              Multi-day workspaces, enquiry conversations, itemized quotes, reservations timeline, and support cases.
             </p>
-            <Link href="/customer" className="btn-secondary mt-5 inline-flex items-center gap-2 px-4 py-2 text-sm">
-              Open Customer Portal <ArrowRight className="h-4 w-4" />
+            <Link href="/customer" className="btn-secondary mt-5 inline-flex w-fit items-center gap-2 px-4 py-2 text-sm">
+              Customer Portal <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
-          <div className="card-elevated p-7">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#0f5c4d]">For Businesses</p>
-            <h3 className="font-display mt-2 text-2xl font-semibold">Free calendar &amp; vendor SaaS</h3>
-            <p className="mt-2 text-sm text-[#5f5966]">
-              Sync offline &amp; online availability automatically, manage staff, quotations &amp; sponsored listings.
+          </TiltCard>
+
+          <TiltCard maxDeg={5} className="flex flex-col rounded-2xl border border-[#2d2635] bg-motion-hero p-7 text-white shadow-xl">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#c25c16] text-white">
+              <Store className="h-5 w-5" />
+            </span>
+            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f0a569]">For Businesses</p>
+            <h3 className="font-display mt-1 text-2xl font-semibold">Free calendar &amp; vendor SaaS</h3>
+            <p className="mt-2 flex-1 text-sm text-[#d4ccd8]">
+              Sync offline &amp; online slots, issue versioned quotes, reschedule atomically, manage layouts, branches &amp; team.
             </p>
-            <Link href="/vendor" className="btn-primary mt-5 inline-flex items-center gap-2 px-4 py-2 text-sm">
-              Open Vendor Portal <ArrowRight className="h-4 w-4" />
+            <Link href="/vendor" className="btn-primary mt-5 inline-flex w-fit items-center gap-2 px-4 py-2 text-sm">
+              Vendor Portal <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
-          <div className="card-elevated p-7">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#5f5966]">For Planners</p>
-            <h3 className="font-display mt-2 text-2xl font-semibold">Coordinate multiple clients</h3>
-            <p className="mt-2 text-sm text-[#5f5966]">
-              Manage concurrent weddings and corporate summits with guest tracking and vendor availability.
+          </TiltCard>
+
+          <TiltCard maxDeg={5} className="card-elevated flex flex-col p-7">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ebf6f3] text-[#0d5a4b]">
+              <Briefcase className="h-5 w-5" />
+            </span>
+            <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0d5a4b]">For Planners</p>
+            <h3 className="font-display mt-1 text-2xl font-semibold">Coordinate multiple clients</h3>
+            <p className="mt-2 flex-1 text-sm text-[#5a5361]">
+              Manage concurrent weddings and corporate summits with guest RSVP links and vendor availability checks.
             </p>
-            <Link href="/planner" className="btn-secondary mt-5 inline-flex items-center gap-2 px-4 py-2 text-sm">
-              Open Planner Portal <ArrowRight className="h-4 w-4" />
+            <Link href="/planner" className="btn-secondary mt-5 inline-flex w-fit items-center gap-2 px-4 py-2 text-sm">
+              Planner Portal <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
+          </TiltCard>
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }

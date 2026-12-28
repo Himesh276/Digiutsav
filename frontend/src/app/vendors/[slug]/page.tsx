@@ -18,6 +18,9 @@ import {
 import { api, getStoredUser } from "@/lib/api";
 import { formatDate, safeJsonArray } from "@/lib/format";
 import { StatusBadge } from "@/components/status-badge";
+import { AvailabilityCalendar } from "@/components/availability-calendar";
+import { RoomStayChecker } from "@/components/room-stay-checker";
+import { ResourceLayoutsPanel } from "@/components/resource-layouts-panel";
 import type {
   AvailabilityCheck,
   AvailabilityResource,
@@ -103,7 +106,7 @@ export default function VendorDetailPage() {
       setHeldBooking(booking);
       setFeedback({
         kind: "ok",
-        text: `Date held (${booking.bookingReference})! Online payments are not yet live — please request a quote or contact the vendor directly to finalize pricing and confirmation.`,
+        text: `Date held (${booking.bookingReference})! Online payments are not yet live — please request a quote or contact the vendor directly to confirm.`,
       });
       availQ.refetch();
     },
@@ -162,7 +165,7 @@ export default function VendorDetailPage() {
   });
 
   if (vendorQ.isLoading) {
-    return <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-[#5f5966]">Loading vendor profile…</div>;
+    return <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-[#5a5361]">Loading vendor profile…</div>;
   }
   if (vendorQ.isError || !vendor) {
     return <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-rose-700">Vendor not found.</div>;
@@ -172,19 +175,21 @@ export default function VendorDetailPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      {/* Hero */}
+      {/* Architectural Hero */}
       <div className="card-elevated overflow-hidden">
-        <div className="relative h-72 w-full bg-[#241f2a] sm:h-96">
+        <div className="relative h-72 w-full bg-[#18151c] sm:h-96">
           {vendor.coverImageUrl && (
             <img src={vendor.coverImageUrl} alt={vendor.businessName} className="h-full w-full object-cover" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#18151c]/85 via-[#18151c]/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#141118]/90 via-[#141118]/25 to-transparent" />
           <div className="absolute bottom-6 left-6 right-6 flex flex-wrap items-end justify-between gap-4 text-white">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[#c2621a] px-3 py-1 text-xs font-semibold">{vendor.categoryName}</span>
+                <span className="rounded-full bg-gradient-to-r from-[#c25c16] to-[#e07b2c] px-3 py-1 text-xs font-semibold">
+                  {vendor.categoryName}
+                </span>
                 {vendor.verificationStatus === "APPROVED" && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#0f5c4d] px-3 py-1 text-xs font-semibold">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#0d5a4b] px-3 py-1 text-xs font-semibold">
                     <ShieldCheck className="h-3.5 w-3.5" /> Verified Business
                   </span>
                 )}
@@ -214,7 +219,7 @@ export default function VendorDetailPage() {
               </p>
             </div>
             <button onClick={() => shortlistMutation.mutate()} className="btn-secondary inline-flex items-center gap-2 px-4 py-2 text-sm">
-              <Heart className="h-4 w-4 text-[#c2621a]" /> Shortlist
+              <Heart className="h-4 w-4 text-[#c25c16]" /> Shortlist
             </button>
           </div>
         </div>
@@ -222,7 +227,7 @@ export default function VendorDetailPage() {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-3">
         {/* Left column */}
-        <div className="space-y-8 lg:col-span-2">
+        <div className="space-y-6 lg:col-span-2">
           <div className="card-elevated p-6">
             <h2 className="font-display text-2xl font-semibold">About</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#4f4957]">
@@ -233,8 +238,8 @@ export default function VendorDetailPage() {
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#7a7380]">Amenities &amp; Highlights</p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {amenities.map((a) => (
-                    <span key={a} className="inline-flex items-center gap-1.5 rounded-full border border-[#e8e1d5] bg-[#f8f4ed] px-3 py-1 text-xs font-medium text-[#3b3542]">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#0f5c4d]" /> {a}
+                    <span key={a} className="inline-flex items-center gap-1.5 rounded-full border border-[#e6decb] bg-[#f8f4ed] px-3 py-1 text-xs font-medium text-[#3b3542]">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#0d5a4b]" /> {a}
                     </span>
                   ))}
                 </div>
@@ -242,27 +247,48 @@ export default function VendorDetailPage() {
             )}
           </div>
 
+          {/* Live Visual Month Calendar + Seating Layouts + Nightly Room Checker */}
+          {activeResource && (
+            <div className="card-elevated space-y-5 p-6">
+              <div>
+                <h2 className="font-display text-2xl font-semibold">Availability, Layouts &amp; Stock</h2>
+                <p className="mt-1 text-xs text-[#6f6876]">
+                  Click any open date in the calendar below to select it for your hold or enquiry.
+                </p>
+              </div>
+              <AvailabilityCalendar
+                resourceId={activeResource.id}
+                selectedDate={eventDate}
+                onSelectDate={(iso) => setEventDate(iso)}
+              />
+              {activeResource.resourceType === "ROOM_INVENTORY" && (
+                <RoomStayChecker resourceId={activeResource.id} />
+              )}
+              <ResourceLayoutsPanel resourceId={activeResource.id} />
+            </div>
+          )}
+
           <div className="card-elevated p-6">
             <h2 className="font-display text-2xl font-semibold">Service Packages</h2>
             {vendor.packages.length === 0 ? (
-              <p className="mt-2 text-sm text-[#5f5966]">Custom quotes available using the enquiry panel on the right.</p>
+              <p className="mt-2 text-sm text-[#5a5361]">Custom quotes available using the enquiry panel on the right.</p>
             ) : (
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {vendor.packages.map((pkg) => (
-                  <div key={pkg.id} className="rounded-xl border border-[#e8e1d5] bg-[#fcfaf6] p-5">
+                  <div key={pkg.id} className="rounded-xl border border-[#e6decb] bg-[#fcfaf6] p-5">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-semibold text-[#18151c]">{pkg.name}</h3>
+                      <h3 className="font-semibold text-[#141118]">{pkg.name}</h3>
                       {pkg.popular && (
-                        <span className="rounded-full bg-[#fdf3ea] px-2 py-0.5 text-[10px] font-bold uppercase text-[#c2621a]">Popular</span>
+                        <span className="rounded-full bg-[#fdf2e8] px-2 py-0.5 text-[10px] font-bold uppercase text-[#c25c16]">Popular</span>
                       )}
                     </div>
-                    <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-[#0f5c4d]">
+                    <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-[#0d5a4b]">
                       Custom quote on request
                     </p>
                     <ul className="mt-3 space-y-1.5 text-xs text-[#4f4957]">
                       {safeJsonArray(pkg.inclusionsJson).map((inc) => (
                         <li key={inc} className="flex items-center gap-1.5">
-                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#0f5c4d]" /> {inc}
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#0d5a4b]" /> {inc}
                         </li>
                       ))}
                     </ul>
@@ -276,17 +302,17 @@ export default function VendorDetailPage() {
             <h2 className="font-display text-2xl font-semibold">Verified Customer Reviews</h2>
             <p className="mt-1 text-xs text-[#7a7380]">Reviews can only be submitted by customers with confirmed or completed bookings.</p>
             {(reviewsQ.data ?? []).length === 0 ? (
-              <p className="mt-4 text-sm text-[#5f5966]">No verified reviews yet — we never fabricate ratings or reviews.</p>
+              <p className="mt-4 text-sm text-[#5a5361]">No verified reviews yet — we never fabricate ratings or reviews.</p>
             ) : (
               <div className="mt-4 space-y-4">
                 {reviewsQ.data?.map((r) => (
                   <div key={r.id} className="border-t border-[#efe9df] pt-4">
                     <div className="flex items-center justify-between">
-                      <p className="font-semibold text-sm">{r.reviewer_name}</p>
-                      <span className="text-xs font-bold text-[#c2621a]">★ {r.rating}/5 · {formatDate(r.created_at)}</span>
+                      <p className="text-sm font-semibold">{r.reviewer_name}</p>
+                      <span className="text-xs font-bold text-[#c25c16]">★ {r.rating}/5 · {formatDate(r.created_at)}</span>
                     </div>
                     {r.title && <p className="mt-1 text-sm font-medium">{r.title}</p>}
-                    <p className="mt-1 text-sm text-[#5f5966]">{r.comment}</p>
+                    <p className="mt-1 text-sm text-[#5a5361]">{r.comment}</p>
                   </div>
                 ))}
               </div>
@@ -294,10 +320,10 @@ export default function VendorDetailPage() {
           </div>
         </div>
 
-        {/* Right column: LIVE availability check & quote-based hold */}
+        {/* Right column: Sticky live availability hold & quote */}
         <aside className="space-y-4">
           <div className="card-elevated sticky top-24 p-6">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#0f5c4d]">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[#0d5a4b]">
               <CalendarCheck className="h-4 w-4" /> Real-Time Availability Check
             </div>
 
@@ -392,10 +418,10 @@ export default function VendorDetailPage() {
                 </div>
               )}
 
-              <div className="rounded-xl border border-[#e8e1d5] bg-[#f7f3ec] p-3.5 text-xs text-[#5f5966]">
-                <p className="font-semibold text-[#18151c]">Pricing on request</p>
+              <div className="rounded-xl border border-[#e6decb] bg-[#f7f3ec] p-3.5 text-xs text-[#5a5361]">
+                <p className="font-semibold text-[#141118]">Pricing on request</p>
                 <p className="mt-1">
-                  Online payment integration is not yet enabled. Hold your date temporarily or request a customized quotation directly from this vendor.
+                  Online payment integration is not yet enabled. Hold your date temporarily or request a customized itemized quote directly from this vendor.
                 </p>
               </div>
 

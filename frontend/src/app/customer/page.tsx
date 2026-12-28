@@ -207,12 +207,16 @@ export default function CustomerPortalPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#c2621a]">Customer Portal</p>
-          <h1 className="font-display mt-1 text-3xl font-semibold">Welcome, {user.fullName}</h1>
+      <div className="bg-motion-hero relative overflow-hidden rounded-3xl border border-[#2c2533] p-6 text-white shadow-xl sm:p-8">
+        <div className="bg-arch-grid pointer-events-none absolute inset-0 opacity-55" />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#f0a569]">Customer Portal</p>
+            <h1 className="font-display mt-1 text-3xl font-semibold text-white">Welcome, {user.fullName}</h1>
+            <p className="mt-1 text-sm text-[#cfc6d6]">Track enquiries, itemized quote revisions, holds, event workspaces &amp; support cases.</p>
+          </div>
+          <Link href="/search" className="btn-primary inline-flex items-center px-4 py-2 text-sm">Browse venues &amp; services</Link>
         </div>
-        <Link href="/search" className="btn-primary px-4 py-2 text-sm">Browse venues &amp; services</Link>
       </div>
 
       {msg && (

@@ -51,22 +51,25 @@ function SearchInner() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#e8e1d5] pb-6">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#c2621a]">Real-Time Discovery</p>
-          <h1 className="font-display mt-1 text-3xl font-semibold text-[#18151c]">
-            Find available venues &amp; event teams
-          </h1>
-          <p className="mt-1 text-sm text-[#5f5966]">
-            {searchQ.data ? `${searchQ.data.totalMatching} verified listing(s) match your criteria` : "Checking live database inventory…"}
-          </p>
-        </div>
+      <div className="bg-motion-hero relative overflow-hidden rounded-3xl border border-[#2c2533] p-6 text-white shadow-xl sm:p-8">
+        <div className="bg-arch-grid pointer-events-none absolute inset-0 opacity-55" />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#f0a569]">Real-Time Discovery</p>
+            <h1 className="font-display mt-1 text-3xl font-semibold text-white">
+              Find available venues &amp; event teams
+            </h1>
+            <p className="mt-1 text-sm text-[#cfc6d6]">
+              {searchQ.data ? `${searchQ.data.totalMatching} verified listing(s) match your criteria` : "Checking live database inventory…"}
+            </p>
+          </div>
 
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="input-field max-w-xs">
-          <option value="RELEVANCE">Sort: Relevance</option>
-          <option value="RATING">Verified Rating</option>
-          <option value="RELIABILITY">Reliability Score</option>
-        </select>
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="input-field max-w-xs text-[#141118]">
+            <option value="RELEVANCE">Sort: Relevance</option>
+            <option value="RATING">Verified Rating</option>
+            <option value="RELIABILITY">Reliability Score</option>
+          </select>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-4">

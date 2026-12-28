@@ -361,3 +361,24 @@ export interface CityRow {
   name: string;
   state: string;
 }
+
+export interface PublicSlotProjection {
+  startAt: string;
+  endAt: string;
+  status: string;
+  quantity: number;
+  holdExpiresAt?: string | null;
+}
+
+export interface PublicResourceProjection {
+  resourceId: string;
+  resourceName: string;
+  resourceType: string;
+  exclusive: boolean;
+  totalCapacity: number;
+  lifecycleStatus: string;
+  staleCalendar: boolean;
+  lastVerifiedAt: string;
+  revision: number;
+  occupiedSlots: PublicSlotProjection[];
+}

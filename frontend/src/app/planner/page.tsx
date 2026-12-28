@@ -39,12 +39,16 @@ export default function PlannerPortalPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#c2621a]">Planner Workspace (Foundation)</p>
-          <h1 className="font-display mt-1 text-3xl font-semibold">Multi-Client Event Portfolio</h1>
+      <div className="bg-motion-hero relative overflow-hidden rounded-3xl border border-[#2c2533] p-6 text-white shadow-xl sm:p-8">
+        <div className="bg-arch-grid pointer-events-none absolute inset-0 opacity-55" />
+        <div className="relative flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#f0a569]">Planner Workspace</p>
+            <h1 className="font-display mt-1 text-3xl font-semibold text-white">Multi-Client Event Portfolio</h1>
+            <p className="mt-1 text-xs text-[#cfc6d6]">Coordinate client weddings, summits &amp; live vendor sourcing across dates.</p>
+          </div>
+          <Link href="/search" className="btn-primary inline-flex items-center px-4 py-2 text-sm">Source Available Vendors</Link>
         </div>
-        <Link href="/search" className="btn-primary px-4 py-2 text-sm">Source Available Vendors</Link>
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
