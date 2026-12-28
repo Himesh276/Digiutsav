@@ -135,24 +135,29 @@ export default function VendorDetailPage() {
     mutationFn: () => {
       if (!getStoredUser()) {
         router.push("/auth/login");
-        throw new Error("Sign in to request a quotation.");
+        throw new Error("Sign in to send an enquiry.");
       }
-      return api.post("/quotations", {
+      const reqKey = `enq-${vendor!.id}-${activeResource?.id ?? "any"}-${eventDate}-${slot}`;
+      return api.post("/enquiries", {
+        clientRequestId: reqKey,
         vendorId: vendor!.id,
-        categoryId: vendor!.primaryCategoryId,
-        title: `Custom Quote — ${vendor!.businessName}`,
-        city: vendor!.city,
-        eventDate,
+        resourceId: activeResource?.id,
+        eventStartAt: rangeIso.start,
+        eventEndAt: rangeIso.end,
+        slotLabel: slot,
+        roomQuantity: activeResource?.exclusive ? 0 : quantity,
         guestCount,
-        requirements: notes || `Inquiry for ${slot} slot on ${eventDate} (${guestCount} guests)`,
-        reverseBrief: false,
+        notes: notes || `Enquiry for ${slot} slot on ${eventDate} (${guestCount} guests)`,
       });
     },
     onSuccess: () => {
-      setFeedback({ kind: "ok", text: "Quotation request sent! Track vendor responses in your Customer Portal." });
+      setFeedback({
+        kind: "ok",
+        text: "Enquiry sent (no slot held). Track replies and itemized quotes in your Customer Portal.",
+      });
     },
     onError: (err) => {
-      setFeedback({ kind: "err", text: err instanceof Error ? err.message : "Could not send quote request." });
+      setFeedback({ kind: "err", text: err instanceof Error ? err.message : "Could not send enquiry." });
     },
   });
 
@@ -422,7 +427,7 @@ export default function VendorDetailPage() {
                 disabled={quoteMutation.isPending}
                 className="btn-secondary flex w-full items-center justify-center gap-2 py-2.5 text-xs"
               >
-                <FileText className="h-3.5 w-3.5" /> Request Custom Quotation
+                <FileText className="h-3.5 w-3.5" /> Send Enquiry &amp; Request Quote
               </button>
             </div>
           </div>

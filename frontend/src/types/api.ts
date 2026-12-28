@@ -213,3 +213,151 @@ export interface SettlementRecord {
   settledAt?: string | null;
   createdAt: string;
 }
+
+export interface Enquiry {
+  id: string;
+  enquiryReference: string;
+  eventId?: string | null;
+  customerUserId: string;
+  customerName: string;
+  vendorId: string;
+  vendorName: string;
+  resourceId?: string | null;
+  resourceName?: string | null;
+  eventStartAt: string;
+  eventEndAt: string;
+  slotLabel?: string | null;
+  roomQuantity: number;
+  guestCount: number;
+  notes?: string | null;
+  status: string;
+  declineReason?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface EnquiryMessage {
+  id: string;
+  enquiryId: string;
+  senderId: string;
+  senderName: string;
+  visibility: "PUBLIC_REPLY" | "INTERNAL_NOTE";
+  body: string;
+  createdAt: string;
+}
+
+export interface QuoteLineItem {
+  id: string;
+  itemType: "HALL_RENT" | "ROOM_NIGHT" | "EXTRA" | "EXCLUSION" | "UNKNOWN_CHARGE";
+  resourceId?: string | null;
+  label: string;
+  quantity: number;
+  nights: number;
+  computedUnits: number;
+  unitPricePaise?: number | null;
+  lineTotalPaise: number;
+  priceBasis: string;
+}
+
+export interface Quote {
+  id: string;
+  quoteReference: string;
+  enquiryId: string;
+  vendorId: string;
+  vendorName: string;
+  versionNumber: number;
+  status: string;
+  eventStartAt: string;
+  eventEndAt: string;
+  validUntil: string;
+  subtotalPaise: number;
+  hasUnknownCharges: boolean;
+  exclusionsSummary?: string | null;
+  cancellationTerms?: string | null;
+  changeSummary?: string | null;
+  currency: string;
+  acceptedAt?: string | null;
+  createdAt: string;
+  lineItems: QuoteLineItem[];
+}
+
+export interface StayAvailability {
+  resourceId: string;
+  resourceName: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  requestedRooms: number;
+  minAvailableAcrossStay: number;
+  limitingNight: string;
+  available: boolean;
+  staleCalendar: boolean;
+  lastVerifiedAt: string;
+  revision: number;
+  nightlyBreakdown: Array<{
+    night: string;
+    totalStock: number;
+    committed: number;
+    freeUnits: number;
+  }>;
+}
+
+export interface ResourceLayout {
+  id: string;
+  resourceId: string;
+  name: string;
+  style: string;
+  seatedCapacity: number;
+  standingCapacity: number;
+  accessible: boolean;
+}
+
+export interface HistoryEvent {
+  id: string;
+  bookingId: string;
+  actorRole?: string | null;
+  eventType: string;
+  fromStatus?: string | null;
+  toStatus?: string | null;
+  reason?: string | null;
+  visibility: string;
+  createdAt: string;
+}
+
+export interface InAppNotification {
+  id: string;
+  category: string;
+  title: string;
+  body: string;
+  link_url?: string | null;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface SupportTicket {
+  id: string;
+  ticket_reference: string;
+  booking_id?: string | null;
+  reporter?: string;
+  category: string;
+  priority: string;
+  subject: string;
+  status: string;
+  resolution_text?: string | null;
+  created_at: string;
+}
+
+export interface StaffInvitation {
+  id: string;
+  contact_email: string;
+  role_title: string;
+  status: string;
+  expires_at: string;
+  created_at: string;
+}
+
+export interface CityRow {
+  slug: string;
+  name: string;
+  state: string;
+}

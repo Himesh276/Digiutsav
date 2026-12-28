@@ -3,18 +3,19 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ShieldCheck, CheckCircle2, AlertCircle } from "lucide-react";
+import { ShieldCheck, CheckCircle2, AlertCircle, Power } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuthUser } from "@/lib/use-auth-user";
 import { formatDateTime } from "@/lib/format";
 import { StatusBadge } from "@/components/status-badge";
-import type { VendorSummary } from "@/types/api";
+import type { CityRow, SupportTicket, VendorSummary } from "@/types/api";
 
 export default function AdminPortalPage() {
   const qc = useQueryClient();
   const { user, ready } = useAuthUser();
-  const [tab, setTab] = useState<"overview" | "vendors" | "config" | "audit">("overview");
+  const [tab, setTab] = useState<"overview" | "vendors" | "support" | "controls" | "audit">("overview");
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [replyText, setReplyText] = useState<Record<string, string>>({});
 
   const isAdmin = Boolean(user?.roles.some((r) => r === "ROLE_ADMIN" || r === "ROLE_FINANCE_ADMIN"));
 
@@ -30,10 +31,21 @@ export default function AdminPortalPage() {
     queryFn: () => api.get<VendorSummary[]>("/admin/vendors"),
   });
 
+  const ticketsQ = useQuery({
+    queryKey: ["admin-tickets"],
+    enabled: isAdmin,
+    queryFn: () => api.get<SupportTicket[]>("/admin/support/tickets"),
+  });
+
   const configQ = useQuery({
     queryKey: ["admin-config"],
     enabled: isAdmin,
     queryFn: () => api.get<Array<{ config_key: string; config_value: string; description: string }>>("/admin/config"),
+  });
+
+  const citiesQ = useQuery({
+    queryKey: ["public-cities"],
+    queryFn: () => api.get<CityRow[]>("/public/cities"),
   });
 
   const auditQ = useQuery({
@@ -53,9 +65,37 @@ export default function AdminPortalPage() {
     onError: (e) => setMsg({ kind: "err", text: e instanceof Error ? e.message : "Could not update vendor." }),
   });
 
-  if (!ready) {
-    return <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-[#5f5966]">Loading admin console…</div>;
-  }
+  const switchMut = useMutation({
+    mutationFn: ({ key, value }: { key: string; value: string }) =>
+      api.put(`/admin/config/${key}`, { value }),
+    onSuccess: () => {
+      setMsg({ kind: "ok", text: "Emergency / operational switch updated." });
+      qc.invalidateQueries({ queryKey: ["admin-config"] });
+      qc.invalidateQueries({ queryKey: ["admin-audit"] });
+    },
+    onError: (e) => setMsg({ kind: "err", text: e instanceof Error ? e.message : "Could not update switch." }),
+  });
+
+  const cityMut = useMutation({
+    mutationFn: ({ slug, active }: { slug: string; active: boolean }) =>
+      api.put(`/admin/cities/${slug}`, { active }),
+    onSuccess: () => {
+      setMsg({ kind: "ok", text: "City activation updated." });
+      qc.invalidateQueries({ queryKey: ["public-cities"] });
+      qc.invalidateQueries({ queryKey: ["admin-audit"] });
+    },
+  });
+
+  const replyTicketMut = useMutation({
+    mutationFn: ({ id, body, visibility }: { id: string; body: string; visibility: string }) =>
+      api.post(`/support/tickets/${id}/messages`, { body, visibility }),
+    onSuccess: (_, vars) => {
+      setReplyText({ ...replyText, [vars.id]: "" });
+      setMsg({ kind: "ok", text: `Posted ${vars.visibility === "INTERNAL_NOTE" ? "internal note" : "public reply"}.` });
+    },
+  });
+
+  if (!ready) return <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-[#5f5966]">Loading admin console…</div>;
 
   if (!isAdmin) {
     return (
@@ -63,29 +103,25 @@ export default function AdminPortalPage() {
         <div className="card-elevated p-10">
           <ShieldCheck className="mx-auto h-10 w-10 text-[#c2621a]" />
           <h1 className="font-display mt-3 text-3xl font-semibold">Administration Console</h1>
-          <p className="mt-2 text-sm text-[#5f5966]">Restricted to authorised administrators and finance admins.</p>
+          <p className="mt-2 text-sm text-[#5f5966]">Restricted to authorised operations administrators.</p>
           <Link href="/auth/login" className="btn-primary mt-6 inline-block px-6 py-2.5 text-sm">Sign in as Admin</Link>
         </div>
       </div>
     );
   }
 
+  const emergencyKeys = ["pause_new_holds", "pause_new_enquiries", "pause_outgoing_notifications"];
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#c2621a]">Platform Governance</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#c2621a]">DIGIUTSAV Operations</p>
         <h1 className="font-display mt-1 text-3xl font-semibold">Administration &amp; Moderation</h1>
-        <p className="mt-1 text-xs text-[#5f5966]">Financial &amp; payout dashboards are hidden in the UI until live payment-gateway integration is enabled.</p>
+        <p className="mt-1 text-xs text-[#5f5966]">Payment exception queues and financial panels remain deferred in this release.</p>
       </div>
 
       {msg && (
-        <div
-          className={`mt-4 flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-            msg.kind === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-              : "border-rose-200 bg-rose-50 text-rose-800"
-          }`}
-        >
+        <div className={`mt-4 flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${msg.kind === "ok" ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-rose-200 bg-rose-50 text-rose-800"}`}>
           <span className="inline-flex items-center gap-2">
             {msg.kind === "ok" ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
             {msg.text}
@@ -99,7 +135,8 @@ export default function AdminPortalPage() {
           [
             ["overview", "Overview"],
             ["vendors", "Vendor Verification"],
-            ["config", "Platform Config"],
+            ["support", "Support Queue"],
+            ["controls", "Cities & Controls"],
             ["audit", "Audit Logs"],
           ] as const
         ).map(([k, lbl]) => (
@@ -116,10 +153,9 @@ export default function AdminPortalPage() {
       {tab === "overview" && overviewQ.data && (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="card-elevated p-5"><p className="text-xs text-[#6f6876]">Total Users</p><p className="mt-1 text-2xl font-bold">{overviewQ.data.totalUsers}</p></div>
-          <div className="card-elevated p-5"><p className="text-xs text-[#6f6876]">Total Vendors ({overviewQ.data.pendingVendors} pending)</p><p className="mt-1 text-2xl font-bold">{overviewQ.data.totalVendors}</p></div>
-          <div className="card-elevated p-5"><p className="text-xs text-[#6f6876]">Confirmed Bookings</p><p className="mt-1 text-2xl font-bold">{overviewQ.data.confirmedBookings} / {overviewQ.data.totalBookings}</p></div>
-          <div className="card-elevated p-5"><p className="text-xs text-[#6f6876]">Active Ad Campaigns</p><p className="mt-1 text-2xl font-bold">{overviewQ.data.activeAdCampaigns}</p></div>
-          <div className="card-elevated p-5"><p className="text-xs text-[#6f6876]">Open Disputes</p><p className="mt-1 text-2xl font-bold">{overviewQ.data.openDisputes}</p></div>
+          <div className="card-elevated p-5"><p className="text-xs text-[#6f6876]">Vendors ({overviewQ.data.pendingVendors} pending)</p><p className="mt-1 text-2xl font-bold">{overviewQ.data.totalVendors}</p></div>
+          <div className="card-elevated p-5"><p className="text-xs text-[#6f6876]">Confirmed Reservations</p><p className="mt-1 text-2xl font-bold">{overviewQ.data.confirmedBookings} / {overviewQ.data.totalBookings}</p></div>
+          <div className="card-elevated p-5"><p className="text-xs text-[#6f6876]">Open Support Cases</p><p className="mt-1 text-2xl font-bold">{(ticketsQ.data ?? []).filter((t) => t.status === "OPEN").length}</p></div>
         </div>
       )}
 
@@ -145,21 +181,93 @@ export default function AdminPortalPage() {
         </div>
       )}
 
-      {tab === "config" && (
-        <div className="mt-6 card-elevated overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#e8e1d5] bg-[#f7f3ec] text-xs uppercase text-[#6f6876]">
-              <tr><th className="p-3">Config Key</th><th className="p-3">Description</th></tr>
-            </thead>
-            <tbody>
-              {(configQ.data ?? []).map((c) => (
-                <tr key={c.config_key} className="border-b border-[#efe9df]">
-                  <td className="p-3 font-mono text-xs font-semibold">{c.config_key}</td>
-                  <td className="p-3 text-xs text-[#5f5966]">{c.description}</td>
-                </tr>
+      {tab === "support" && (
+        <div className="mt-6 space-y-3">
+          {(ticketsQ.data ?? []).length === 0 ? (
+            <div className="card-elevated p-8 text-center text-sm text-[#5f5966]">No support tickets in queue.</div>
+          ) : (
+            ticketsQ.data?.map((t) => (
+              <div key={t.id} className="card-elevated p-5 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-mono text-xs font-bold text-[#6f6876]">{t.ticket_reference}</span>
+                    <span className="ml-2 font-semibold">{t.subject}</span>
+                    <p className="text-xs text-[#5f5966]">Reported by {t.reporter} · {t.category} · {formatDateTime(t.created_at)}</p>
+                  </div>
+                  <StatusBadge status={t.status} />
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <input
+                    value={replyText[t.id] || ""}
+                    onChange={(e) => setReplyText({ ...replyText, [t.id]: e.target.value })}
+                    placeholder="Write response or internal note…"
+                    className="input-field flex-1 text-xs"
+                  />
+                  <button
+                    onClick={() => replyTicketMut.mutate({ id: t.id, body: replyText[t.id] || "", visibility: "PUBLIC_REPLY" })}
+                    disabled={!replyText[t.id]}
+                    className="btn-primary px-3 py-1.5 text-xs"
+                  >
+                    Public Reply
+                  </button>
+                  <button
+                    onClick={() => replyTicketMut.mutate({ id: t.id, body: replyText[t.id] || "", visibility: "INTERNAL_NOTE" })}
+                    disabled={!replyText[t.id]}
+                    className="btn-secondary px-3 py-1.5 text-xs"
+                  >
+                    Internal Note
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {tab === "controls" && (
+        <div className="mt-6 grid gap-6 lg:grid-cols-2">
+          <div className="card-elevated p-5">
+            <h3 className="font-display text-xl font-semibold inline-flex items-center gap-2"><Power className="h-4 w-4 text-[#c2621a]" /> Emergency Switches (7.12)</h3>
+            <p className="mt-1 text-xs text-[#5f5966]">Pause new holds or enquiries safely while keeping existing reservations visible.</p>
+            <div className="mt-4 space-y-3">
+              {(configQ.data ?? [])
+                .filter((c) => emergencyKeys.includes(c.config_key))
+                .map((c) => {
+                  const isPaused = c.config_value === "true";
+                  return (
+                    <div key={c.config_key} className="flex items-center justify-between gap-3 rounded-xl border border-[#efe9df] p-3">
+                      <div>
+                        <p className="font-mono text-xs font-semibold">{c.config_key}</p>
+                        <p className="text-xs text-[#5f5966]">{c.description}</p>
+                      </div>
+                      <button
+                        onClick={() => switchMut.mutate({ key: c.config_key, value: isPaused ? "false" : "true" })}
+                        className={isPaused ? "btn-primary px-3 py-1.5 text-xs" : "btn-secondary px-3 py-1.5 text-xs text-rose-700"}
+                      >
+                        {isPaused ? "Resume" : "Pause"}
+                      </button>
+                    </div>
+                  );
+                })}
+            </div>
+          </div>
+
+          <div className="card-elevated p-5">
+            <h3 className="font-display text-xl font-semibold">Active Cities (7.03)</h3>
+            <div className="mt-4 space-y-2">
+              {(citiesQ.data ?? []).map((c) => (
+                <div key={c.slug} className="flex items-center justify-between rounded-xl border border-[#efe9df] p-3 text-sm">
+                  <span>{c.name}, <span className="text-xs text-[#6f6876]">{c.state}</span></span>
+                  <button
+                    onClick={() => cityMut.mutate({ slug: c.slug, active: false })}
+                    className="btn-secondary px-3 py-1 text-xs"
+                  >
+                    Disable
+                  </button>
+                </div>
               ))}
-            </tbody>
-          </table>
+            </div>
+          </div>
         </div>
       )}
 
