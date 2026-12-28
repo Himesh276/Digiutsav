@@ -1,0 +1,28 @@
+#!/usr/bin/env sh
+set -eu
+
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+MAVEN_VERSION="3.9.9"
+LOCAL_MVN="${SCRIPT_DIR}/../.tools/apache-maven-${MAVEN_VERSION}/bin/mvn"
+WRAPPER_BASE="${HOME}/.m2/wrapper/dists/apache-maven-${MAVEN_VERSION}"
+WRAPPER_MVN="${WRAPPER_BASE}/apache-maven-${MAVEN_VERSION}/bin/mvn"
+DIST_URL="https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/${MAVEN_VERSION}/apache-maven-${MAVEN_VERSION}-bin.zip"
+
+if [ -x "${LOCAL_MVN}" ]; then
+  exec "${LOCAL_MVN}" "$@"
+fi
+
+if [ -x "${WRAPPER_MVN}" ]; then
+  exec "${WRAPPER_MVN}" "$@"
+fi
+
+if command -v mvn >/dev/null 2>&1; then
+  exec mvn "$@"
+fi
+
+echo "Bootstrapping Apache Maven ${MAVEN_VERSION} from ${DIST_URL}..."
+mkdir -p "${WRAPPER_BASE}"
+curl -fsSL "${DIST_URL}" -o "${WRAPPER_BASE}/maven.zip"
+unzip -q "${WRAPPER_BASE}/maven.zip" -d "${WRAPPER_BASE}"
+rm -f "${WRAPPER_BASE}/maven.zip"
+exec "${WRAPPER_MVN}" "$@"

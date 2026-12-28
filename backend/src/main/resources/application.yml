@@ -1,0 +1,106 @@
+spring:
+  application:
+    name: event-platform-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/utsavsetu}
+    username: ${DB_USERNAME:utsavsetu}
+    password: ${DB_PASSWORD:utsavsetu_dev}
+    hikari:
+      pool-name: EventPlatformPool
+      maximum-pool-size: ${DB_POOL_MAX:20}
+      minimum-idle: ${DB_POOL_MIN:5}
+      connection-timeout: 15000
+      idle-timeout: 300000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    locations: classpath:db/migration
+  jackson:
+    time-zone: UTC
+  modulith:
+    events:
+      jdbc:
+        schema-initialization:
+          enabled: false
+      republish-outstanding-events-on-restart: true
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+platform:
+  brand:
+    name: ${BRAND_NAME:UtsavSetu}
+    tagline: ${BRAND_TAGLINE:One trusted platform for every celebration}
+    support-email: ${SUPPORT_EMAIL:support@utsavsetu.example}
+    currency: INR
+    default-locale: en-IN
+    supported-locales: en-IN,te-IN
+    default-timezone: Asia/Kolkata
+  auth:
+    mode: ${AUTH_MODE:local}
+    issuer: ${AUTH_ISSUER:https://auth.utsavsetu.example}
+    jwt-secret: ${JWT_SECRET:change-me-in-production-this-must-be-at-least-64-bytes-long-for-hs256-signing!!}
+    access-token-ttl-minutes: ${ACCESS_TOKEN_TTL_MIN:30}
+    refresh-token-ttl-days: ${REFRESH_TOKEN_TTL_DAYS:14}
+    oidc-jwk-set-uri: ${OIDC_JWK_SET_URI:}
+    cookie-secure: ${COOKIE_SECURE:false}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000}
+  payments:
+    provider: ${PAYMENT_PROVIDER:sandbox_razorpay_route}
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET:sandbox_webhook_secret_change_in_prod}
+    sandbox-mode: ${PAYMENT_SANDBOX_MODE:true}
+  booking:
+    hold-duration-minutes: ${BOOKING_HOLD_MINUTES:15}
+    hold-expiry-sweep-ms: ${BOOKING_HOLD_SWEEP_MS:30000}
+    availability-stale-hours: ${AVAILABILITY_STALE_HOURS:72}
+  storage:
+    mode: ${STORAGE_MODE:local}
+    s3-bucket: ${S3_BUCKET:}
+    s3-region: ${S3_REGION:ap-south-1}
+  notifications:
+    mode: ${NOTIFICATION_MODE:sandbox}
+
+logging:
+  level:
+    root: INFO
+    com.eventplatform: INFO
+    org.springframework.security: INFO
+  pattern:
+    console: "%d{ISO8601} [%thread] %-5level %logger{36} traceId=%X{traceId:-} - %msg%n"

@@ -1,0 +1,13 @@
+{
+  "name": "utsavsetu-workspace",
+  "private": true,
+  "description": "Root task runner only — authoritative backend is Java/Spring Boot in ./backend and UI is Next.js in ./frontend.",
+  "scripts": {
+    "dev": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/start-dev.ps1",
+    "test": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/run-tests.ps1",
+    "db:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/setup-local-db.ps1",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "backend:test": "cd backend && mvnw.cmd -B test"
+  }
+}
