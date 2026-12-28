@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
@@ -33,6 +34,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorBody> handleAppException(AppException ex) {
         return ResponseEntity.status(ex.getStatus())
                 .body(new ErrorBody(false, ex.getCode(), ex.getMessage(), Map.of(), Instant.now()));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ErrorBody> handleUnreadableBody(HttpMessageNotReadableException ex) {
+        return ResponseEntity.badRequest()
+                .body(new ErrorBody(false, "INVALID_REQUEST_BODY", "Malformed or incomplete request body.", Map.of(), Instant.now()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

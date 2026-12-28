@@ -30,7 +30,7 @@ public class EnquiryQuoteController {
     public record CreateEnquiryRequest(
             String clientRequestId, UUID eventId, @NotNull UUID vendorId, UUID resourceId,
             @NotNull Instant eventStartAt, @NotNull Instant eventEndAt, String slotLabel,
-            @Min(0) int roomQuantity, @Min(1) int guestCount, String notes
+            @Min(0) Integer roomQuantity, @Min(1) int guestCount, String notes
     ) {}
 
     public record PostMessageRequest(String visibility, @NotBlank String body) {}
@@ -44,7 +44,7 @@ public class EnquiryQuoteController {
     public ResponseEntity<ApiResponse<EnquiryQuoteService.EnquiryDto>> createEnquiry(@Valid @RequestBody CreateEnquiryRequest req) {
         var created = service.createEnquiry(currentUser.requireUser(), req.clientRequestId(), req.eventId(),
                 req.vendorId(), req.resourceId(), req.eventStartAt(), req.eventEndAt(),
-                req.slotLabel(), req.roomQuantity(), req.guestCount(), req.notes());
+                req.slotLabel(), req.roomQuantity() == null ? 0 : req.roomQuantity(), req.guestCount(), req.notes());
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.ok(created, "Enquiry sent. Dates remain open until a hold succeeds."));
     }
 

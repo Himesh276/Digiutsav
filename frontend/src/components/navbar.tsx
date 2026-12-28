@@ -124,7 +124,8 @@ export function Navbar() {
             {navLink("/customer", "My Events")}
             {navLink("/vendor", "Vendor Portal")}
             {navLink("/planner", "Planners")}
-            {navLink("/admin", "Admin")}
+            {user?.roles.some((r) => r === "ROLE_ADMIN" || r === "ROLE_FINANCE_ADMIN") &&
+              navLink("/admin", "Admin")}
             <div className="mt-2 flex gap-2 border-t border-[#e8e1d5] pt-3">
               {user ? (
                 <button onClick={handleLogout} className="btn-secondary w-full py-2 text-sm">

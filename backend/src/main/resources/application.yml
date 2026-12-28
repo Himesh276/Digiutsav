@@ -74,7 +74,7 @@ platform:
     default-timezone: Asia/Kolkata
   auth:
     mode: ${AUTH_MODE:local}
-    issuer: ${AUTH_ISSUER:https://auth.utsavsetu.example}
+    issuer: ${AUTH_ISSUER:https://auth.digiutsav.example}
     jwt-secret: ${JWT_SECRET:change-me-in-production-this-must-be-at-least-64-bytes-long-for-hs256-signing!!}
     access-token-ttl-minutes: ${ACCESS_TOKEN_TTL_MIN:30}
     refresh-token-ttl-days: ${REFRESH_TOKEN_TTL_DAYS:14}

@@ -1,0 +1,28 @@
+# Production profile — NO default secrets allowed. App refuses to boot if required env vars are missing.
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+platform:
+  auth:
+    jwt-secret: ${JWT_SECRET}
+    cookie-secure: true
+  payments:
+    webhook-secret: ${PAYMENT_WEBHOOK_SECRET}
+    sandbox-mode: false
+  seed:
+    enabled: false
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    root: WARN
+    com.eventplatform: INFO
+    org.springframework.security: WARN

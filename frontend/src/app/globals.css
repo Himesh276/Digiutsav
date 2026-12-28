@@ -20,6 +20,18 @@ body {
   color: var(--ink);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Unified accessible keyboard focus ring across all portals (feature 8.08) */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .font-display {
@@ -38,6 +50,7 @@ body {
   color: #fff;
   border-radius: 0.75rem;
   font-weight: 600;
+  min-height: 2.35rem;
   transition: background-color 150ms ease, transform 120ms ease;
 }
 .btn-primary:hover {
@@ -54,6 +67,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 0.75rem;
   font-weight: 600;
+  min-height: 2.35rem;
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 .btn-secondary:hover {

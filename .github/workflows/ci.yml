@@ -1,4 +1,4 @@
-name: CI (Native Build & Test)
+name: CI (Native Build, Security & Integration Tests)
 
 on:
   push:
@@ -7,8 +7,25 @@ on:
     branches: [main]
 
 jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify no .env, private keys, or secrets are committed
+        run: |
+          if git ls-files | grep -E '(^\.env$|\.pem$|\.key$|\.p12$)'; then
+            echo "ERROR: Secret/key file tracked in git!"
+            exit 1
+          fi
+          if grep -rnE '(sk_live_[A-Za-z0-9]+|rzp_live_[A-Za-z0-9]+|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY)' frontend/src backend/src; then
+            echo "ERROR: Potential hardcoded secret detected!"
+            exit 1
+          fi
+          echo "Secret scan passed."
+
   backend:
     runs-on: ubuntu-latest
+    needs: secret-scan
     defaults:
       run:
         working-directory: backend
@@ -21,19 +38,25 @@ jobs:
           cache: maven
       - name: Make Maven Wrapper executable
         run: chmod +x ./mvnw
-      - name: Install native PostgreSQL and run Flyway schema check
+      - name: Install native PostgreSQL and create isolated test DB
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq postgresql postgresql-contrib
           sudo systemctl start postgresql
           sudo -u postgres psql -c "CREATE USER utsavsetu WITH PASSWORD 'utsavsetu_dev';"
-          sudo -u postgres psql -c "CREATE DATABASE utsavsetu OWNER utsavsetu;"
-          sudo -u postgres psql -d utsavsetu -c "CREATE EXTENSION IF NOT EXISTS \"uuid-ossp\"; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS btree_gist;"
-      - name: Compile and run backend unit & Spring Modulith tests via Maven Wrapper
+          sudo -u postgres psql -c "CREATE DATABASE digiutsav_test OWNER utsavsetu;"
+          sudo -u postgres psql -d digiutsav_test -c "CREATE EXTENSION IF NOT EXISTS \"uuid-ossp\"; CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS btree_gist;"
+      - name: Run unit, modularity, black-box, security, and live PostgreSQL integration tests
+        env:
+          DIGIUTSAV_TEST_DB: "true"
+          DB_URL: "jdbc:postgresql://127.0.0.1:5432/digiutsav_test"
+          DB_USERNAME: "utsavsetu"
+          DB_PASSWORD: "utsavsetu_dev"
         run: ./mvnw -B test
 
   frontend:
     runs-on: ubuntu-latest
+    needs: secret-scan
     defaults:
       run:
         working-directory: frontend
@@ -45,8 +68,15 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package.json
       - name: Install dependencies with npm
-        run: npm install
+        run: npm ci || npm install
       - name: Strict TypeScript check
         run: npm run typecheck
       - name: Production Next.js build
         run: npm run build
+      - name: Scan client JS bundle for leaked backend secrets
+        run: |
+          if grep -rnE '(JWT_SECRET|DB_PASSWORD|WEBHOOK_SECRET|RAZORPAY_KEY_SECRET|password_hash)' .next/static; then
+            echo "ERROR: Backend secret identifier leaked into client bundle!"
+            exit 1
+          fi
+          echo "Client bundle secret check passed."
