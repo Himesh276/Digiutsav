@@ -2,9 +2,14 @@
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 
-if (-not $env:JAVA_HOME) {
-    $jdk = Get-ChildItem "C:\Program Files\Java\jdk-*","C:\Program Files\Eclipse Adoptium\jdk-*","C:\Program Files\Microsoft\jdk-*" -ErrorAction SilentlyContinue | Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty FullName
-    if ($jdk) { $env:JAVA_HOME = $jdk }
+if (-not $env:JAVA_HOME -or ($env:JAVA_HOME -notmatch 'jdk-2[1-9]|jdk-3[0-9]')) {
+    $jdk = Get-ChildItem "C:\Program Files\Java\jdk-2*","C:\Program Files\Eclipse Adoptium\jdk-2*","C:\Program Files\Microsoft\jdk-2*" -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match 'jdk-2[1-9]' } |
+        Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty FullName
+    if ($jdk) {
+        $env:JAVA_HOME = $jdk
+        $env:PATH = "$jdk\bin;$env:PATH"
+    }
 }
 
 Write-Host "==> Running Backend Maven Wrapper Tests (JAVA_HOME=$env:JAVA_HOME)..."

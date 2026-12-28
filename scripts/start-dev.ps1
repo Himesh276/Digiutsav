@@ -16,10 +16,15 @@ if (Test-Path $EnvFile) {
     Write-Host "[1/3] Loaded .env (DB_URL=$env:DB_URL)"
 }
 
-if (-not $env:JAVA_HOME) {
-    $jdk = Get-ChildItem "C:\Program Files\Java\jdk-*","C:\Program Files\Eclipse Adoptium\jdk-*","C:\Program Files\Microsoft\jdk-*" -ErrorAction SilentlyContinue |
+if (-not $env:JAVA_HOME -or ($env:JAVA_HOME -notmatch 'jdk-2[1-9]|jdk-3[0-9]')) {
+    $jdk = Get-ChildItem "C:\Program Files\Java\jdk-2*","C:\Program Files\Eclipse Adoptium\jdk-2*","C:\Program Files\Microsoft\jdk-2*" -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match 'jdk-2[1-9]' } |
         Sort-Object Name -Descending | Select-Object -First 1 -ExpandProperty FullName
-    if ($jdk) { $env:JAVA_HOME = $jdk }
+    if ($jdk) {
+        $env:JAVA_HOME = $jdk
+        $env:PATH = "$jdk\bin;$env:PATH"
+        Write-Host "[0/3] Using JDK 21+: $jdk"
+    }
 }
 
 # Start project-local PostgreSQL cluster on port 5433 if configured and not already listening
