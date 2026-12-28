@@ -49,15 +49,16 @@ public class DiscoveryService {
         OffsetDateTime endOdt = criteria.endAt() != null ? criteria.endAt().atOffset(ZoneOffset.UTC) : null;
 
         String orderBy = switch (criteria.sortBy() == null ? "RELEVANCE" : criteria.sortBy().toUpperCase()) {
-            case "PRICE_ASC" -> "is_sponsored DESC, v.starting_price_paise ASC";
-            case "PRICE_DESC" -> "is_sponsored DESC, v.starting_price_paise DESC";
-            case "RATING" -> "is_sponsored DESC, v.rating_avg DESC, v.review_count DESC";
-            case "RELIABILITY" -> "is_sponsored DESC, v.reliability_score DESC";
-            default -> "is_sponsored DESC, v.reliability_score DESC, v.rating_avg DESC";
+            case "PRICE_ASC" -> "is_sponsored DESC, v.starting_price_paise ASC, v.id ASC";
+            case "PRICE_DESC" -> "is_sponsored DESC, v.starting_price_paise DESC, v.id ASC";
+            case "RATING" -> "is_sponsored DESC, v.rating_avg DESC, v.review_count DESC, v.id ASC";
+            case "RELIABILITY" -> "is_sponsored DESC, v.reliability_score DESC, v.id ASC";
+            default -> "is_sponsored DESC, v.reliability_score DESC, v.rating_avg DESC, v.id ASC";
         };
 
         String baseWhere = """
                 WHERE v.active = TRUE
+                  AND v.is_published = TRUE
                   AND v.verification_status = 'APPROVED'
                   AND (CAST(:city AS text) IS NULL OR LOWER(v.city) = LOWER(CAST(:city AS text)))
                   AND (CAST(:cat AS text) IS NULL OR c.slug = CAST(:cat AS text))

@@ -65,9 +65,9 @@ springdoc:
 
 platform:
   brand:
-    name: ${BRAND_NAME:UtsavSetu}
+    name: ${BRAND_NAME:DIGIUTSAV}
     tagline: ${BRAND_TAGLINE:One trusted platform for every celebration}
-    support-email: ${SUPPORT_EMAIL:support@utsavsetu.example}
+    support-email: ${SUPPORT_EMAIL:support@digiutsav.example}
     currency: INR
     default-locale: en-IN
     supported-locales: en-IN,te-IN

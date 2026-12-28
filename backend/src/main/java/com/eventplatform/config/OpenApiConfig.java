@@ -16,9 +16,9 @@ public class OpenApiConfig {
         final String scheme = "bearerAuth";
         return new OpenAPI()
                 .info(new Info()
-                        .title("UtsavSetu — EventTech Marketplace & Management API")
+                        .title("DIGIUTSAV — Event Marketplace & Reservation API")
                         .version("v1")
-                        .description("Unified multi-vendor event marketplace, real-time availability engine, vendor SaaS, and double-entry ledger API."))
+                        .description("Vendor-confirmed reservation marketplace, real-time hall & room inventory, itemized versioned quotations, and operations API. Payment collection is deferred in the current release."))
                 .addSecurityItem(new SecurityRequirement().addList(scheme))
                 .components(new Components().addSecuritySchemes(scheme,
                         new SecurityScheme().name(scheme).type(SecurityScheme.Type.HTTP)

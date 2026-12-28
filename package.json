@@ -1,5 +1,5 @@
 {
-  "name": "utsavsetu-workspace",
+  "name": "digiutsav-workspace",
   "private": true,
   "description": "Root task runner only — authoritative backend is Java/Spring Boot in ./backend and UI is Next.js in ./frontend.",
   "scripts": {

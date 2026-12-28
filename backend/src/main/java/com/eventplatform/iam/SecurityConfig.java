@@ -92,6 +92,8 @@ public class SecurityConfig {
                                 "/api/v1/vendors/**",
                                 "/api/v1/discovery/**",
                                 "/api/v1/availability/check",
+                                "/api/v1/availability/rooms/stay",
+                                "/api/v1/availability/public-calendar/**",
                                 "/api/v1/availability/resources/**",
                                 "/api/v1/subscriptions/plans",
                                 "/api/v1/reviews/vendor/**",

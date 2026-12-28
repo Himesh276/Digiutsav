@@ -52,7 +52,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-[#e8e1d5] bg-[#fcfbf8]/92 backdrop-blur-md">
       {BRAND.previewMode && (
         <div className="bg-[#18151c] px-4 py-1 text-center text-[11px] font-medium tracking-wide text-[#f4ede2]">
-          PREVIEW &amp; DEMO MODE — Online payments are not yet live. Pricing is shared directly on request via quotations. Demo listings are marked [DEMO].
+          DIGIUTSAV · Vendor-Confirmed Reservations (no online payment collection in this release) · Demo listings marked [DEMO]
         </div>
       )}
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">

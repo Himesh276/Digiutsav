@@ -1,4 +1,4 @@
-# UtsavSetu — Unified Event Marketplace & Management Platform
+# DIGIUTSAV — Event Marketplace & Reservation Platform
 
 > Temporary configurable brand identity (`BRAND_NAME` / `NEXT_PUBLIC_BRAND_NAME`).
 

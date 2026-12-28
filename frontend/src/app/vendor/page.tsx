@@ -114,6 +114,33 @@ export default function VendorPortalPage() {
     onError: (err) => setMsg({ kind: "err", text: err instanceof Error ? err.message : "Could not create campaign." }),
   });
 
+  const confirmMut = useMutation({
+    mutationFn: (id: string) => api.post(`/vendor/bookings/${id}/confirm`, { reason: "Confirmed by vendor (no payment collected)" }),
+    onSuccess: () => {
+      setMsg({ kind: "ok", text: "Reservation confirmed! Customer notified (no payment collected)." });
+      qc.invalidateQueries({ queryKey: ["vendor-bookings"] });
+    },
+    onError: (err) => setMsg({ kind: "err", text: err instanceof Error ? err.message : "Could not confirm reservation." }),
+  });
+
+  const declineMut = useMutation({
+    mutationFn: (id: string) => api.post(`/vendor/bookings/${id}/decline`, { reason: "Date unavailable" }),
+    onSuccess: () => {
+      setMsg({ kind: "ok", text: "Request declined and capacity released." });
+      qc.invalidateQueries({ queryKey: ["vendor-bookings"] });
+    },
+    onError: (err) => setMsg({ kind: "err", text: err instanceof Error ? err.message : "Could not decline request." }),
+  });
+
+  const verifyCalMut = useMutation({
+    mutationFn: (resourceId: string) => api.post(`/vendor/availability/resources/${resourceId}/verify`),
+    onSuccess: () => {
+      setMsg({ kind: "ok", text: "Calendar freshness verified for this resource." });
+      qc.invalidateQueries({ queryKey: ["vendor-own-resources"] });
+    },
+    onError: (err) => setMsg({ kind: "err", text: err instanceof Error ? err.message : "Verification failed." }),
+  });
+
   const staffMut = useMutation({
     mutationFn: () =>
       api.post(`/vendor/staff?vendorId=${vendorId}`, { fullName: staffName, roleTitle: staffRole }),
@@ -258,6 +285,16 @@ export default function VendorPortalPage() {
                     <p className="mt-1 font-semibold">{b.resourceName} — {b.offlineCustomerName || "Online Customer"}</p>
                     <p className="text-xs text-[#5f5966]">{formatDateTime(b.startAt)}</p>
                   </div>
+                  {b.status === "TEMPORARILY_HELD" && (
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => confirmMut.mutate(b.id)} disabled={confirmMut.isPending} className="btn-primary px-3 py-1.5 text-xs">
+                        Confirm Reservation
+                      </button>
+                      <button onClick={() => declineMut.mutate(b.id)} disabled={declineMut.isPending} className="btn-secondary px-3 py-1.5 text-xs text-rose-700">
+                        Decline
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))
             )}
@@ -277,6 +314,13 @@ export default function VendorPortalPage() {
               </div>
               <h3 className="font-display mt-3 text-xl font-semibold">{r.name}</h3>
               <p className="mt-1 text-xs text-[#5f5966]">{r.resourceType} · Setup {r.setupBufferMinutes}m / Teardown {r.teardownBufferMinutes}m</p>
+              <button
+                onClick={() => verifyCalMut.mutate(r.id)}
+                disabled={verifyCalMut.isPending}
+                className="btn-secondary mt-4 w-full py-1.5 text-xs"
+              >
+                Verify calendar is up to date
+              </button>
             </div>
           ))}
         </div>

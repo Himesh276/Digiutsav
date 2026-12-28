@@ -19,9 +19,9 @@ const sans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: `${BRAND.name} — Unified Event Marketplace & Management`,
+  title: `${BRAND.name} — Event Marketplace & Reservations`,
   description:
-    "Discover, verify real-time availability, reserve, and manage weddings, receptions, corporate summits, and celebrations across one trusted platform.",
+    "Discover venues and event services, verify real-time hall and room availability, review itemized quotes, and confirm reservations directly with vendors.",
 };
 
 export default function RootLayout({
